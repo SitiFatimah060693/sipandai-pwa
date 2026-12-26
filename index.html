@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1E3A5F">
+  <title>SIPANDAI — UPTD SMPN 1 Kurau</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">SP</span>
+      <div>
+        <strong>SIPANDAI</strong>
+        <small>UPTD SMPN 1 Kurau</small>
+      </div>
+    </div>
+    <nav class="topnav" aria-label="Navigasi utama">
+      <button type="button" class="nav-btn active" data-view="kiosk" onclick="navigateTo('kiosk')">Kiosk Check-In</button>
+      <button type="button" class="nav-btn" data-view="dashboard" onclick="navigateTo('dashboard')">Dashboard</button>
+      <button type="button" class="nav-btn" data-view="laporan" onclick="navigateTo('laporan')">Laporan</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="view-kiosk" class="view active">
+      <div class="kpi-grid">
+        <article class="kpi-card"><span>Kunjungan Hari Ini</span><strong id="kpiToday">0</strong></article>
+        <article class="kpi-card"><span>Anggota Terdaftar</span><strong id="kpiMaster">0</strong></article>
+        <article class="kpi-card"><span>Status Sinkron</span><strong id="kpiSync">Siap</strong></article>
+      </div>
+
+      <form id="checkinForm" class="card" onsubmit="submitCheckin(event)">
+        <h1>Check-In Kunjungan Perpustakaan</h1>
+        <p class="muted">Masukkan Nomor Anggota Perpustakaan untuk mencegah check-in ganda di hari yang sama.</p>
+
+        <label class="field">
+          <span>Nomor Anggota Perpustakaan</span>
+          <input id="nomorAnggota" name="nomorAnggota" type="text" required autocomplete="off" placeholder="Contoh: LIB-001" oninput="previewAnggota()">
+          <small id="anggotaPreview" class="muted">Menunggu input nomor anggota...</small>
+        </label>
+
+        <label class="field">
+          <span>Keperluan Kunjungan</span>
+          <select id="keperluan" name="keperluan">
+            <option value="Baca / Belajar">Baca / Belajar</option>
+            <option value="Pinjam / Kembali Buku">Pinjam / Kembali Buku</option>
+            <option value="Tugas / Referensi">Tugas / Referensi</option>
+            <option value="Literasi Digital">Literasi Digital</option>
+          </select>
+        </label>
+
+        <div id="formFeedback" class="feedback" role="status" aria-live="polite"></div>
+        <button type="submit" class="btn-primary">Catat Kunjungan</button>
+      </form>
+    </section>
+
+    <section id="view-dashboard" class="view">
+      <div class="card">
+        <div class="row-between">
+          <h2>Log Kunjungan Hari Ini</h2>
+          <button type="button" class="btn-secondary" onclick="refreshBootstrap(true)">Segarkan</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Jam</th><th>No. Anggota</th><th>Nama</th><th>Kelas</th><th>Keperluan</th></tr>
+            </thead>
+            <tbody id="logTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-laporan" class="view">
+      <div class="card" id="loginCard">
+        <h2>Login Admin / Pustakawan</h2>
+        <form onsubmit="submitLogin(event)">
+          <label class="field">
+            <span>Username</span>
+            <input id="loginUser" type="text" required autocomplete="username">
+          </label>
+          <label class="field">
+            <span>Kata Sandi</span>
+            <input id="loginPass" type="password" required autocomplete="current-password">
+          </label>
+          <button type="submit" class="btn-primary">Masuk</button>
+        </form>
+      </div>
+
+      <div class="card hidden" id="reportPanel">
+        <div class="row-between">
+          <h2>Rekap &amp; Ekspor Laporan</h2>
+          <div class="row-gap">
+            <input id="filterBulan" type="month" onchange="loadReport()">
+            <button type="button" class="btn-secondary" onclick="exportCsv()">Unduh Excel (CSV)</button>
+            <button type="button" class="btn-primary" onclick="window.print()">Cetak / PDF</button>
+          </div>
+        </div>
+        <div id="classSummary" class="chips"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
